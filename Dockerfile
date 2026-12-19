@@ -1,4 +1,4 @@
-FROM golang:1.22.5 as go
+FROM golang:1.26.12 as go
 ENV GO111MODULE=on
 ENV CGO_ENABLED=0
 ENV GOBIN=/bin
@@ -20,6 +20,7 @@ CMD go test -test.v ./...
 FROM test as debug
 CMD dlv -l :40000 --headless=true --api-version=2 test -test.v ./...
 
-FROM alpine:3.20.1 as runtime
+FROM alpine:3.24 as runtime
+RUN apk upgrade --no-cache
 COPY --from=build /bin/app /bin/app
 ENTRYPOINT ["/bin/app"]

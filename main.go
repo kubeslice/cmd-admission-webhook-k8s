@@ -29,6 +29,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/kelseyhightower/envconfig"
 	"github.com/labstack/echo/v4"
@@ -415,7 +416,8 @@ func main() {
 	if opentelemetry.IsEnabled() {
 		collectorAddress := conf.OpenTelemetryEndpoint
 		spanExporter := opentelemetry.InitSpanExporter(ctx, collectorAddress)
-		metricExporter := opentelemetry.InitMetricExporter(ctx, collectorAddress)
+		// sdk v1.20 renamed the exporter; 2s matches the old sdk's collect period
+		metricExporter := opentelemetry.InitOPTLMetricExporter(ctx, collectorAddress, 2*time.Second)
 		o := opentelemetry.Init(ctx, spanExporter, metricExporter, conf.Name)
 		defer func() {
 			if err = o.Close(); err != nil {
